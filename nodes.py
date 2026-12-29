@@ -181,7 +181,7 @@ class CGWInputEnum(_CGWInputBase):
             }
         }
 
-    RETURN_TYPES = ("STRING",)
+    RETURN_TYPES = ("*",)
     RETURN_NAMES = ("value",)
 
     def run(self, name, value, options=""):
