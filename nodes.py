@@ -212,6 +212,42 @@ class CGWInputImage(_CGWInputBase):
         return (tensor,)
 
 
+class CGWInputImages(_CGWInputBase):
+    MAX_IMAGES = 9
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "name": ("STRING", {"default": "images"}),
+                "value": ("STRING", {"multiline": True, "default": ""}),
+            }
+        }
+
+    RETURN_TYPES = ("IMAGE",) * MAX_IMAGES
+    RETURN_NAMES = tuple(f"image{i}" for i in range(MAX_IMAGES))
+
+    def run(self, name, value):
+        import re
+
+        items = [item.strip() for item in re.split(r"[\n,]", value or "") if item.strip()]
+        if not items:
+            raise ValueError("CGWInputImages value is empty")
+        images = []
+        for item in items[: self.MAX_IMAGES]:
+            path = _resolve_input_path(item)
+            img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+            array = np.asarray(img).astype(np.float32) / 255.0
+            if torch is not None:
+                tensor = torch.from_numpy(array)[None, ...]
+            else:
+                tensor = array[None, ...]
+            images.append(tensor)
+        while len(images) < self.MAX_IMAGES:
+            images.append(None)
+        return tuple(images)
+
+
 class CGWInputMask(_CGWInputBase):
     @classmethod
     def INPUT_TYPES(cls):
@@ -548,6 +584,7 @@ NODE_CLASS_MAPPINGS = {
     "CGWInputBool": CGWInputBool,
     "CGWInputEnum": CGWInputEnum,
     "CGWInputImage": CGWInputImage,
+    "CGWInputImages": CGWInputImages,
     "CGWInputMask": CGWInputMask,
     "CGWInputAudio": CGWInputAudio,
     "CGWInputVideo": CGWInputVideo,
@@ -565,6 +602,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "CGWInputBool": "CGW Input: Boolean",
     "CGWInputEnum": "CGW Input: Enum",
     "CGWInputImage": "CGW Input: Image",
+    "CGWInputImages": "CGW Input: Images (Ordered)",
     "CGWInputMask": "CGW Input: Mask",
     "CGWInputAudio": "CGW Input: Audio",
     "CGWInputVideo": "CGW Input: Video",

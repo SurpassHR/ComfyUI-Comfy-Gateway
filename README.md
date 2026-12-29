@@ -7,6 +7,7 @@
 输入：
 - `CGWInputText` / `CGWInputInt` / `CGWInputFloat` / `CGWInputBool`
 - `CGWInputImage` / `CGWInputMask` / `CGWInputAudio` / `CGWInputVideo`
+- `CGWInputImages`: 有序多图输入，最多 9 张，前端按连线自动扩展 image0…image8 输出端口
 
 输出：
 - `CGWOutputImage` / `CGWOutputText` / `CGWOutputAudio` / `CGWOutputVideo`
